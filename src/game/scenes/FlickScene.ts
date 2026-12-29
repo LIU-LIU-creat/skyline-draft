@@ -73,7 +73,8 @@ export class FlickScene extends RoundScene {
     }
     const a = Math.random() * Math.PI * 2;
     const sp = overclock ? 170 : 0;
-    this.targets.push({ x, y, r, age: 0, life: 1700 - progress * 500, overclock, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp });
+    this.targets.push({ x, y, r, age: 0, life: 1900 - progress * 500, overclock, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp });
+    if (overclock) this.synergyToast('overclock', 'Golden target inbound', 6000);
   }
 
   private shoot(x: number, y: number) {
@@ -98,6 +99,7 @@ export class FlickScene extends RoundScene {
     const perfect = isPerfectFlick(hit);
     s.points += pts;
     s.hits++;
+    if (this.combo === 4) this.synergyToast('quickdraw', 'Bigger targets, +20% score', 0);
     if (perfect) s.perfects++;
     this.reactions.push(t.age);
     sfx.flickHit(this.combo, perfect);
@@ -160,6 +162,10 @@ export class FlickScene extends RoundScene {
     this.cross.lineBetween(p.x - 18, p.y, p.x - 6, p.y).lineBetween(p.x + 6, p.y, p.x + 18, p.y);
     this.cross.lineBetween(p.x, p.y - 18, p.x, p.y - 6).lineBetween(p.x, p.y + 6, p.x, p.y + 18);
     this.cross.fillStyle(C.gold, 1).fillCircle(p.x, p.y, 2);
+  }
+
+  protected comboLevel() {
+    return this.combo;
   }
 
   protected score() {

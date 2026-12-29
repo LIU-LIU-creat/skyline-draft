@@ -4,6 +4,7 @@ import { computeSquad, synergyProgress } from '../logic/synergy';
 import { ROUND_SECONDS } from '../logic/scoring';
 import { sfx } from '../logic/audio';
 import type { Run } from '../run';
+import { fadeIn, goTo } from '../ui/transition';
 import { onDigit } from '../ui/keys';
 import { drawEmblem } from '../ui/emblem';
 import { C, H, MONO, SkyBackground, W, burst, frameDt, hex, panel, popup, shake, text } from '../ui/theme';
@@ -49,7 +50,8 @@ export class DraftScene extends Phaser.Scene {
 
   create() {
     this.sky = new SkyBackground(this, 0.5);
-    this.cameras.main.fadeIn(200, 6, 13, 31);
+    fadeIn(this);
+    sfx.startMusic();
     this.bar = this.add.graphics();
     text(this, 40, 34, 'SPEED DRAFT', 30, C.white, { origin: [0, 0.5] });
     text(this, 40, 66, 'Pick 5 athletes · Click a card or press 1-5 · Match traits for synergies', 16, C.cyan, { origin: [0, 0.5], fontStyle: 'normal' });
@@ -243,7 +245,7 @@ export class DraftScene extends Phaser.Scene {
     ]);
     banner.setScale(1.6).setAlpha(0);
     this.tweens.add({ targets: banner, scale: 1, alpha: 1, duration: 260, ease: 'Back.easeOut' });
-    this.time.delayedCall(1500, () => this.scene.start('Flick', { run: this.run }));
+    this.time.delayedCall(1320, () => goTo(this, 'Flick', { run: this.run }));
   }
 
   update(_t: number, rawDt: number) {
@@ -253,6 +255,7 @@ export class DraftScene extends Phaser.Scene {
       this.elapsed += dt;
       const rem = Math.max(0, ROUND_SECONDS.draft - this.elapsed / 1000);
       const secs = Math.ceil(rem);
+      sfx.setMusicUrgency(rem);
       this.timerText.setText(String(secs)).setColor(hex(secs <= 5 ? C.coral : C.white));
       if (secs <= 3 && secs > 0 && secs !== this.lastTick) {
         this.lastTick = secs;

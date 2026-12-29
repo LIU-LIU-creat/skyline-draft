@@ -18,18 +18,18 @@ export interface FlickHit {
 }
 
 export function isPerfectFlick(hit: Pick<FlickHit, 'offset' | 'remaining'>): boolean {
-  return hit.offset <= 0.35 || hit.remaining >= 0.7;
+  return hit.offset <= 0.3 || hit.remaining >= 0.75;
 }
 
 export function flickComboMultiplier(combo: number): number {
-  return 1 + Math.min(combo, 20) * 0.05;
+  return 1 + Math.min(combo, 12) * 0.035;
 }
 
 export function flickHitPoints(hit: FlickHit, m: Modifiers): number {
-  const base = hit.overclock ? 100 : 40;
-  const precision = 1 + (1 - clamp01(hit.offset)) * 0.5;
-  const speed = 1 + clamp01(hit.remaining) * 0.5;
-  const perfect = isPerfectFlick(hit) ? 1.25 : 1;
+  const base = hit.overclock ? 120 : 50;
+  const precision = 1 + (1 - clamp01(hit.offset)) * 0.4;
+  const speed = 1 + clamp01(hit.remaining) * 0.4;
+  const perfect = isPerfectFlick(hit) ? 1.2 : 1;
   return Math.round(base * precision * speed * perfect * flickComboMultiplier(hit.combo) * m.flickScore);
 }
 
@@ -51,21 +51,21 @@ export function flickRoundScore(s: FlickStats): number {
   if (s.hits === 0) return 0;
   const acc = accuracy(s.hits, s.misses);
   const accBonus = Math.round(s.points * 0.2 * acc);
-  const reactionBonus = s.avgReactionMs > 0 ? Math.round(clamp01((900 - s.avgReactionMs) / 600) * 400) : 0;
+  const reactionBonus = s.avgReactionMs > 0 ? Math.round(clamp01((1000 - s.avgReactionMs) / 600) * 300) : 0;
   return Math.round(s.points + accBonus + reactionBonus);
 }
 
 // ---------- Dodge ----------
 export function dodgeStreakMultiplier(streakSeconds: number): number {
-  return 1 + Math.min(Math.floor(streakSeconds / 3), 8) * 0.15;
+  return 1 + Math.min(Math.floor(streakSeconds / 3), 8) * 0.12;
 }
 
 export function dodgeOrbPoints(streakSeconds: number, m: Modifiers): number {
-  return Math.round(70 * dodgeStreakMultiplier(streakSeconds) * m.dodgeScore);
+  return Math.round(80 * dodgeStreakMultiplier(streakSeconds) * m.dodgeScore);
 }
 
 export function dodgeSurvivalPoints(seconds: number, streakSeconds: number, m: Modifiers): number {
-  return 25 * seconds * dodgeStreakMultiplier(streakSeconds) * m.dodgeScore;
+  return 26 * seconds * dodgeStreakMultiplier(streakSeconds) * m.dodgeScore;
 }
 
 /** A hazard hit without a shield halves the streak. */
@@ -82,7 +82,7 @@ export interface DodgeStats {
 }
 
 export function dodgeRoundScore(s: DodgeStats): number {
-  const clean = s.hitsTaken === 0 && s.points > 0 ? 400 : 0;
+  const clean = s.hitsTaken === 0 && s.points > 0 ? 350 : 0;
   return Math.round(s.points + clean);
 }
 
@@ -90,13 +90,13 @@ export function dodgeRoundScore(s: DodgeStats): number {
 export const CLUTCH_CALL_MS = 4500;
 
 export function clutchMultiplier(streak: number, m: Modifiers): number {
-  return 1 + Math.min(streak, 10) * m.clutchStreakStep;
+  return 1 + Math.min(streak, 5) * m.clutchStreakStep;
 }
 
 export function clutchCallPoints(correct: boolean, streak: number, reactionMs: number, m: Modifiers): number {
   if (!correct) return 0;
-  const speed = 1 + clamp01(1 - reactionMs / CLUTCH_CALL_MS) * 0.5;
-  return Math.round(220 * speed * clutchMultiplier(streak, m) * m.clutchScore);
+  const speed = 1 + clamp01(1 - reactionMs / CLUTCH_CALL_MS) * 0.4;
+  return Math.round(420 * speed * clutchMultiplier(streak, m) * m.clutchScore);
 }
 
 export interface ClutchStats {
@@ -107,7 +107,7 @@ export interface ClutchStats {
 }
 
 export function clutchRoundScore(s: ClutchStats): number {
-  const flawless = s.total >= 3 && s.correct === s.total ? 500 : 0;
+  const flawless = s.total >= 3 && s.correct === s.total ? 400 : 0;
   return Math.round(s.points + flawless);
 }
 
@@ -122,8 +122,8 @@ export interface RunBreakdown {
 }
 
 export const RATING_THRESHOLDS: readonly [CoachRating, number][] = [
-  ['S+', 16000],
-  ['S', 12000],
+  ['S+', 18000],
+  ['S', 12500],
   ['A', 8500],
   ['B', 5000],
   ['C', 0],

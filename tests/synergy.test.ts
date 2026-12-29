@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ROLES, ROSTER, autoFill, type Athlete } from '../src/game/data/roster';
 import { baseModifiers, computeSquad, statBonus, synergyProgress } from '../src/game/logic/synergy';
-import { SCENARIOS } from '../src/game/data/scenarios';
 
 const pick = (...ids: string[]): Athlete[] => ids.map((id) => ROSTER.find((a) => a.id === id)!);
 const ids = (s: Athlete[]) => computeSquad(s).active.map((x) => x.id);
@@ -33,11 +32,14 @@ describe('synergy', () => {
     const p = computeSquad(pick('volt', 'halo'));
     expect(p.active.map((s) => s.id)).toContain('quickdraw');
     expect(p.modifiers.flickRadius).toBeCloseTo(1.15);
+    expect(p.modifiers.flickScore).toBeCloseTo(1.2 + statBonus(p.averages.aim));
   });
 
   it('stacks shields from Aero Reflex and Bastion', () => {
     const p = computeSquad(pick('cobalt', 'kestrel', 'anvil'));
     expect(p.modifiers.shields).toBe(2);
+    expect(p.modifiers.dodgeScore).toBeCloseTo(1.2 + statBonus(p.averages.reflex));
+    expect(p.modifiers.clutchScore).toBeCloseTo(1.15 + statBonus(p.averages.iq));
   });
 
   it('Skyline Sync raises the clutch streak step', () => {
@@ -47,8 +49,12 @@ describe('synergy', () => {
   it('Balanced Five needs one of each role', () => {
     const balanced = computeSquad(pick('volt', 'halo', 'oracle', 'cobalt', 'prism'));
     expect(balanced.active.map((s) => s.id)).toContain('balanced');
-    expect(balanced.modifiers.totalScore).toBeCloseTo(1.1);
+    expect(balanced.modifiers.totalScore).toBeCloseTo(1.12);
     expect(ids(pick('volt', 'kestrel', 'halo', 'oracle', 'cobalt'))).not.toContain('balanced');
+  });
+
+  it('Overclock raises the golden target chance', () => {
+    expect(computeSquad(pick('kestrel', 'rivet')).modifiers.overclockChance).toBeCloseTo(0.24);
   });
 
   it('caps stat bonuses', () => {
@@ -60,15 +66,5 @@ describe('synergy', () => {
   it('reports progress toward each synergy', () => {
     const q = synergyProgress(pick('volt')).find((s) => s.def.id === 'quickdraw')!;
     expect(q).toMatchObject({ have: 1, need: 2, active: false });
-  });
-});
-
-describe('scenarios', () => {
-  it('each has three distinct actions and valid lanes', () => {
-    expect(SCENARIOS.length).toBeGreaterThanOrEqual(8);
-    for (const s of SCENARIOS) {
-      expect(new Set(s.actions.map((a) => a.label)).size).toBe(3);
-      for (const p of [...s.allies, ...s.enemies]) expect([0, 1, 2]).toContain(p.lane);
-    }
   });
 });

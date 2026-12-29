@@ -1,4 +1,4 @@
-import { RATINGS, ratingRank, type CoachRating } from './scoring';
+import { RATINGS, coachRating, ratingRank, type CoachRating } from './scoring';
 
 export const CHANNEL_NAME = 'skyline-draft-leaderboard';
 export const STORAGE_KEY = 'skyline-draft.leaderboard.v1';
@@ -46,25 +46,25 @@ export interface LeaderboardOptions {
   now?: () => number;
 }
 
-const SEED: [string, number, CoachRating][] = [
-  ['AURORA', 14820, 'S'],
-  ['NIMBUS-7', 13240, 'S'],
-  ['QUASAR', 11960, 'A'],
-  ['STRATO', 10870, 'A'],
-  ['PIXELFOX', 9950, 'A'],
-  ['SKY-314', 9120, 'A'],
-  ['COMET', 8340, 'B'],
-  ['DRIFT-21', 7610, 'B'],
-  ['IONIC', 6880, 'B'],
-  ['GLIDER', 5940, 'B'],
+const SEED: [string, number][] = [
+  ['AURORA', 16820],
+  ['NIMBUS-7', 14240],
+  ['QUASAR', 12960],
+  ['STRATO', 11370],
+  ['PIXELFOX', 10450],
+  ['SKY-314', 9620],
+  ['COMET', 8840],
+  ['DRIFT-21', 7910],
+  ['IONIC', 7180],
+  ['GLIDER', 6340],
 ];
 
 export function seedState(now: number): LeaderboardState {
-  const entries = SEED.map(([handle, score, rating], i) => ({
+  const entries = SEED.map(([handle, score], i) => ({
     id: 'demo-' + i,
     handle,
     score,
-    rating,
+    rating: coachRating(score),
     at: now - (i + 1) * 7 * 60_000,
     demo: true,
   }));

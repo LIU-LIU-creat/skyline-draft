@@ -2,6 +2,9 @@ import Phaser from 'phaser';
 import type { Run } from '../run';
 import { sfx } from '../logic/audio';
 import { C, H, SkyBackground, W, fmt, frameDt, panel, text } from '../ui/theme';
+import { fadeIn, goTo } from '../ui/transition';
+
+export const COMBO_GLOW_AT = 5;
 
 const INTRO_MS = 1600;
 const OUTRO_MS = 1300;
@@ -16,6 +19,10 @@ export abstract class RoundScene extends Phaser.Scene {
   private timerText!: Phaser.GameObjects.Text;
   private scoreText!: Phaser.GameObjects.Text;
   private lastTick = -1;
+  private glow!: Phaser.GameObjects.Graphics;
+  private glowLevel = 0;
+  private toastBox: Phaser.GameObjects.Container | null = null;
+  private toastAt = new Map<string, number>();
 
   protected abstract readonly duration: number;
   protected abstract readonly roundNo: number;
@@ -29,16 +36,23 @@ export abstract class RoundScene extends Phaser.Scene {
   protected abstract score(): number;
   protected abstract finish(): void;
   protected begin(): void {}
+  protected abstract comboLevel(): number;
+  protected toastAnchor: [number, number] = [900, 42];
 
   init(data: { run: Run }) {
     this.run = data.run;
     this.elapsed = 0;
     this.phase = 'intro';
     this.lastTick = -1;
+    this.glowLevel = 0;
+    this.toastBox = null;
+    this.toastAt = new Map();
   }
 
   create() {
+    fadeIn(this);
     this.sky = new SkyBackground(this, 0.45);
+    this.glow = this.add.graphics().setDepth(90);
     this.hud = this.add.graphics().setDepth(80);
     text(this, 28, 30, 'ROUND ' + this.roundNo + ' / 3', 14, C.cyan, { origin: [0, 0.5] }).setDepth(81);
     text(this, 28, 56, this.title, 26, C.white, { origin: [0, 0.5] }).setDepth(81);
@@ -63,6 +77,7 @@ export abstract class RoundScene extends Phaser.Scene {
     sfx.go();
     this.time.delayedCall(INTRO_MS, () => {
       this.phase = 'play';
+      sfx.startMusic();
       this.begin();
     });
   }
@@ -78,6 +93,54 @@ export abstract class RoundScene extends Phaser.Scene {
     this.tweens.add({ targets: c, alpha: 0, delay: ms - 250, duration: 250, onComplete: () => c.destroy() });
   }
 
+  /** Micro-toast announcing that a drafted synergy just did something. */
+  protected synergyToast(id: string, detail: string, cooldownMs = 4000) {
+    const s = this.run.profile.active.find((x) => x.id === id);
+    if (!s) return;
+    const last = this.toastAt.get(id);
+    if (last !== undefined && this.elapsed - last < cooldownMs) return;
+    this.toastAt.set(id, this.elapsed);
+    this.toastBox?.destroy();
+    const c = this.add.container(W / 2, 0).setDepth(95);
+    const kicker = text(this, 0, -9, 'DRAFTED SYNERGY ACTIVE', 10, C.dim, { letterSpacing: 2 });
+    const body = text(this, 0, 9, s.glyph + ' ' + s.name + ' · ' + detail, 15, s.color);
+    const w = Math.max(kicker.width, body.width) + 36;
+    const g = this.add.graphics();
+    panel(g, -w / 2, -22, w, 44, s.color, C.navy, 0.95);
+    c.add([g, kicker, body]);
+    const [tx, ty] = this.toastAnchor;
+    c.setPosition(tx, ty - 10).setAlpha(0);
+    this.toastBox = c;
+    this.tweens.add({ targets: c, alpha: 1, y: ty, duration: 160, ease: 'Cubic.easeOut' });
+    this.tweens.add({
+      targets: c,
+      alpha: 0,
+      delay: 1300,
+      duration: 250,
+      onComplete: () => {
+        if (this.toastBox === c) this.toastBox = null;
+        c.destroy();
+      },
+    });
+  }
+
+  private drawGlow(time: number, dt: number) {
+    const combo = this.phase === 'play' ? this.comboLevel() : 0;
+    const target = combo >= COMBO_GLOW_AT ? Math.min(1, 0.55 + (combo - COMBO_GLOW_AT) * 0.06) : 0;
+    this.glowLevel += (target - this.glowLevel) * Math.min(1, dt / 150);
+    const g = this.glow;
+    g.clear();
+    if (this.glowLevel < 0.02) return;
+    const pulse = 0.8 + 0.2 * Math.sin(time / 140);
+    const col = combo >= 10 ? C.gold : C.cyan;
+    for (let i = 0; i < 8; i++) {
+      const a = this.glowLevel * pulse * 0.09 * (1 - i / 8);
+      const inset = i * 5;
+      g.lineStyle(6, col, a).strokeRect(inset, inset, W - inset * 2, H - inset * 2);
+    }
+    g.lineStyle(3, col, this.glowLevel * 0.8).strokeRect(1.5, 1.5, W - 3, H - 3);
+  }
+
   protected get remaining() {
     return Math.max(0, this.duration - this.elapsed / 1000);
   }
@@ -88,6 +151,7 @@ export abstract class RoundScene extends Phaser.Scene {
     if (this.phase === 'play') {
       this.elapsed += dt;
       this.play(dt);
+      sfx.setMusicUrgency(this.remaining);
       const secs = Math.ceil(this.remaining);
       if (secs <= 3 && secs > 0 && secs !== this.lastTick) {
         this.lastTick = secs;
@@ -96,11 +160,13 @@ export abstract class RoundScene extends Phaser.Scene {
       if (this.remaining <= 0) {
         this.phase = 'outro';
         this.finish();
+        sfx.setMusicUrgency(this.duration);
         sfx.tick(true);
         this.showCard('TIME!', fmt(this.score()), this.title + ' COMPLETE', OUTRO_MS);
-        this.time.delayedCall(OUTRO_MS, () => this.scene.start(this.next, { run: this.run }));
+        this.time.delayedCall(OUTRO_MS - 180, () => goTo(this, this.next, { run: this.run }));
       }
     }
+    this.drawGlow(_t, dt);
     const frac = this.remaining / this.duration;
     this.hud.clear();
     this.hud.fillStyle(C.navy, 0.75).fillRect(0, 0, W, 84);

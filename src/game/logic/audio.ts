@@ -4,9 +4,17 @@ export class Synth {
   private master: GainNode | null = null;
   private noiseBuf: AudioBuffer | null = null;
   muted = false;
+  private music: GainNode | null = null;
+  private musicTimer: ReturnType<typeof setInterval> | null = null;
+  private musicWanted = false;
+  private nextNote = 0;
+  private step = 0;
+  private tempo = 112;
 
   /** Must be called from a user gesture to satisfy autoplay policies. */
   unlock() {
+    const activation = (globalThis.navigator as Navigator | undefined)?.userActivation;
+    if (activation && !activation.isActive && !this.ctx) return;
     if (!this.ctx) {
       const Ctor = globalThis.AudioContext ?? (globalThis as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
       if (!Ctor) return;
@@ -19,12 +27,85 @@ export class Synth {
       this.master.gain.value = this.muted ? 0 : 0.5;
       const comp = this.ctx.createDynamicsCompressor();
       this.master.connect(comp).connect(this.ctx.destination);
+      this.music = this.ctx.createGain();
+      this.music.gain.value = 0;
+      this.music.connect(this.master);
       const len = this.ctx.sampleRate;
       this.noiseBuf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
       const d = this.noiseBuf.getChannelData(0);
       for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
     }
     if (this.ctx.state === 'suspended') void this.ctx.resume().catch(() => undefined);
+    if (this.musicWanted && !this.musicTimer) this.runMusic();
+  }
+
+  get musicPlaying() {
+    return this.musicWanted;
+  }
+
+  startMusic() {
+    this.musicWanted = true;
+    this.tempo = MUSIC_BASE_BPM;
+    if (this.ctx) this.runMusic();
+  }
+
+  stopMusic() {
+    this.musicWanted = false;
+    if (this.musicTimer) clearInterval(this.musicTimer);
+    this.musicTimer = null;
+    if (this.ctx && this.music) {
+      const t = this.ctx.currentTime;
+      this.music.gain.cancelScheduledValues(t);
+      this.music.gain.setTargetAtTime(0, t, 0.15);
+    }
+  }
+
+  /** Called every frame of an active round. */
+  setMusicUrgency(remainingSeconds: number) {
+    this.tempo = musicTempo(remainingSeconds);
+  }
+
+  private runMusic() {
+    const ctx = this.ctx!;
+    const t = ctx.currentTime;
+    this.music!.gain.cancelScheduledValues(t);
+    this.music!.gain.setTargetAtTime(0.32, t, 0.25);
+    if (this.musicTimer) return;
+    this.nextNote = t + 0.05;
+    this.musicTimer = setInterval(() => this.schedule(), 40);
+  }
+
+  private schedule() {
+    const ctx = this.ctx;
+    if (!ctx || !this.music) return;
+    if (this.nextNote < ctx.currentTime - 0.2) this.nextNote = ctx.currentTime + 0.02;
+    while (this.nextNote < ctx.currentTime + 0.15) {
+      const len = 60 / this.tempo / 4;
+      if (!this.muted) this.musicStep(this.step, this.nextNote, len);
+      this.nextNote += len;
+      this.step = (this.step + 1) % 64;
+    }
+  }
+
+  private musicStep(step: number, t: number, len: number) {
+    const ctx = this.ctx!;
+    const chord = MUSIC_CHORDS[Math.floor(step / 16) % MUSIC_CHORDS.length];
+    const note = (freq: number, dur: number, type: OscillatorType, vol: number) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g).connect(this.music!);
+      o.start(t);
+      o.stop(t + dur + 0.02);
+    };
+    const pattern = [0, 1, 2, 3, 2, 1, 2, 3];
+    note(chord[pattern[step % 8]], len * 0.9, 'triangle', 0.16);
+    if (step % 4 === 0) note(chord[0] / 2, len * 3.5, 'sine', 0.35);
+    if (step % 8 === 4) note(chord[0] / 2, len * 1.5, 'square', 0.04);
   }
 
   toggleMute(): boolean {
@@ -135,6 +216,21 @@ export class Synth {
   results() {
     [261.6, 329.6, 392, 523.3, 659.3].forEach((f, i) => this.tone(f, 1.4, { type: 'triangle', vol: 0.1, delay: i * 0.04, attack: 0.02 }));
   }
+}
+
+export const MUSIC_BASE_BPM = 112;
+const MUSIC_CHORDS = [
+  [220, 261.6, 329.6, 440],
+  [174.6, 220, 261.6, 349.2],
+  [261.6, 329.6, 392, 523.3],
+  [196, 246.9, 293.7, 392],
+];
+
+/** Music speeds up gradually over the final five seconds of a round. */
+export function musicTempo(remainingSeconds: number): number {
+  if (remainingSeconds >= 5) return MUSIC_BASE_BPM;
+  const k = 1 - Math.max(0, remainingSeconds) / 5;
+  return Math.round(MUSIC_BASE_BPM + k * 28);
 }
 
 /** Combo raises the hit pitch by a semitone per step, capped at two octaves. */

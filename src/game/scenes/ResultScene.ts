@@ -5,6 +5,7 @@ import { sfx } from '../logic/audio';
 import { HANDLE_MAX, HANDLE_MIN, leaderboard, randomCallsign, resolveHandle, sanitizeHandle } from '../logic/leaderboard';
 import { accuracy, totalRun, type CoachRating, type RunBreakdown } from '../logic/scoring';
 import { newRun, type Run } from '../run';
+import { fadeIn, goTo } from '../ui/transition';
 import { onKeyDown } from '../ui/keys';
 import { drawEmblem } from '../ui/emblem';
 import { frameDt, C, H, MONO, SkyBackground, W, burst, button, fmt, hex, panel, text } from '../ui/theme';
@@ -47,7 +48,8 @@ export class ResultScene extends Phaser.Scene {
     this.res = totalRun(r.flick, r.dodge, r.clutch, r.profile.modifiers);
     this.fallback = randomCallsign();
     this.sky = new SkyBackground(this, 0.6);
-    this.cameras.main.fadeIn(250, 6, 13, 31);
+    fadeIn(this);
+    sfx.stopMusic();
     sfx.results();
 
     const g = this.add.graphics();
@@ -65,7 +67,7 @@ export class ResultScene extends Phaser.Scene {
     text(this, 310, 120, 'TOTAL SCORE', 16, C.dim, { origin: [0, 0.5], letterSpacing: 2 });
     const total = text(this, 310, 170, '0', 60, C.gold, { origin: [0, 0.5] });
     this.tweens.addCounter({ from: 0, to: this.res.total, duration: 1000, ease: 'Cubic.easeOut', onUpdate: (tw) => total.setText(fmt(tw.getValue() ?? 0)) });
-    text(this, 310, 230, this.res.synergyBonus ? 'Includes +' + fmt(this.res.synergyBonus) + ' Balanced Five bonus' : 'Draft all 5 roles for a +10% bonus', 15, C.dim, { origin: [0, 0.5], fontStyle: 'normal' });
+    text(this, 310, 230, this.res.synergyBonus ? 'Includes +' + fmt(this.res.synergyBonus) + ' Balanced Five bonus' : 'Draft all 5 roles for a +12% bonus', 15, C.dim, { origin: [0, 0.5], fontStyle: 'normal' });
 
     const rows: [string, number, string][] = [
       ['FLICK', this.res.flick, Math.round(accuracy(r.flick.hits, r.flick.misses) * 100) + '% acc · ' + r.flick.perfects + ' perfect · x' + r.flick.bestCombo + ' combo'],
@@ -200,7 +202,7 @@ export class ResultScene extends Phaser.Scene {
     if (this.leaving) return;
     this.leaving = true;
     boothState.typing = false;
-    this.scene.start('Draft', { run: newRun() });
+    goTo(this, 'Draft', { run: newRun() });
   }
 
   update(_t: number, dt: number) {
@@ -211,7 +213,7 @@ export class ResultScene extends Phaser.Scene {
     if (this.idle <= 0 && !this.leaving) {
       this.leaving = true;
       boothState.typing = false;
-      this.scene.start('Attract');
+      goTo(this, 'Attract');
     }
   }
 }

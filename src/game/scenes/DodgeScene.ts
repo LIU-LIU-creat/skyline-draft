@@ -39,6 +39,7 @@ export class DodgeScene extends RoundScene {
   private pulseIn = 0;
   private orbIn = 0;
   private useKeys = false;
+  private orbCombo = 0;
   private keys!: Record<string, Phaser.Input.Keyboard.Key>;
   private info!: Phaser.GameObjects.Text;
   private shieldText!: Phaser.GameObjects.Text;
@@ -59,6 +60,7 @@ export class DodgeScene extends RoundScene {
     this.pulseIn = 2500;
     this.orbIn = 0;
     this.useKeys = false;
+    this.orbCombo = 0;
     this.shields = this.run.profile.modifiers.shields;
     const frame = this.add.graphics();
     frame.fillStyle(C.panel, 0.5).fillRoundedRect(A.x, A.y, A.w, A.h, 16);
@@ -117,12 +119,15 @@ export class DodgeScene extends RoundScene {
     if (this.shields > 0) {
       this.shields--;
       s.shieldsUsed++;
+      const src = this.run.profile.active.some((x) => x.id === 'aero') && (s.shieldsUsed === 1 || !this.run.profile.active.some((x) => x.id === 'bastion')) ? 'aero' : 'bastion';
+      this.synergyToast(src, 'Shield absorbed a hit', 0);
       sfx.shieldBreak();
       burst(this, this.d.x, this.d.y, C.cyan, 22, 110);
       popup(this, this.d.x, this.d.y - 30, 'SHIELD!', C.cyan, 24);
       shake(this, 0.004, 120);
     } else {
       s.hitsTaken++;
+      this.orbCombo = 0;
       this.streak = streakAfterHit(this.streak);
       sfx.hurt();
       burst(this, this.d.x, this.d.y, C.coral, 22, 110);
@@ -218,6 +223,7 @@ export class DodgeScene extends RoundScene {
         const pts = dodgeOrbPoints(this.streak, m);
         s.points += pts;
         s.orbs++;
+        this.orbCombo++;
         sfx.orb();
         burst(this, o.x, o.y, C.cyan, 10, 50);
         popup(this, o.x, o.y - 16, '+' + pts, C.cyan, 18);
@@ -225,7 +231,7 @@ export class DodgeScene extends RoundScene {
       } else if (o.age > 6000) this.orbs.splice(i, 1);
     }
 
-    this.info.setText('STREAK ' + this.streak.toFixed(1) + 's  ·  x' + dodgeStreakMultiplier(this.streak).toFixed(2) + '  ·  ORBS ' + s.orbs);
+    this.info.setText('STREAK ' + this.streak.toFixed(1) + 's  ·  x' + dodgeStreakMultiplier(this.streak).toFixed(2) + '  ·  ORBS ' + s.orbs + (this.orbCombo >= 5 ? '  ·  COMBO ' + this.orbCombo : ''));
     this.shieldText.setText(this.shields > 0 ? 'SHIELD ' + '⬢'.repeat(this.shields) : '');
   }
 
@@ -274,6 +280,10 @@ export class DodgeScene extends RoundScene {
       g.fillStyle(C.white, 1).fillPoints([pt(0, 20), pt(2.4, 16), pt(Math.PI, 7), pt(-2.4, 16)], true);
       g.fillStyle(C.gold, 1).fillCircle(d.x, d.y, 5);
     }
+  }
+
+  protected comboLevel() {
+    return this.orbCombo;
   }
 
   protected score() {

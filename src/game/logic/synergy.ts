@@ -55,11 +55,11 @@ export const SYNERGIES: readonly SynergyDef[] = [
     glyph: '◎',
     color: 0xffd166,
     requirement: '2 Quickdraw',
-    effect: '+15% target size & flick score',
+    effect: '+15% target size · +20% flick score',
     progress: (s) => [traitCount(s, 'Quickdraw'), 2],
     apply: (m) => {
       m.flickRadius += 0.15;
-      m.flickScore += 0.15;
+      m.flickScore += 0.2;
     },
   },
   {
@@ -68,11 +68,11 @@ export const SYNERGIES: readonly SynergyDef[] = [
     glyph: '»',
     color: 0x00aeef,
     requirement: '2 Aero',
-    effect: '+1 shield & +15% dodge score',
+    effect: '+1 shield & +20% dodge score',
     progress: (s) => [traitCount(s, 'Aero'), 2],
     apply: (m) => {
       m.shields += 1;
-      m.dodgeScore += 0.15;
+      m.dodgeScore += 0.2;
     },
   },
   {
@@ -84,7 +84,7 @@ export const SYNERGIES: readonly SynergyDef[] = [
     effect: 'Clutch streak grows faster',
     progress: (s) => [traitCount(s, 'Sync'), 2],
     apply: (m) => {
-      m.clutchStreakStep += 0.15;
+      m.clutchStreakStep += 0.1;
     },
   },
   {
@@ -105,11 +105,11 @@ export const SYNERGIES: readonly SynergyDef[] = [
     glyph: '⬢',
     color: 0x3ee6a8,
     requirement: '2 Bastion',
-    effect: '+1 shield & +10% clutch score',
+    effect: '+1 shield & +15% clutch score',
     progress: (s) => [traitCount(s, 'Bastion'), 2],
     apply: (m) => {
       m.shields += 1;
-      m.clutchScore += 0.1;
+      m.clutchScore += 0.15;
     },
   },
   {
@@ -118,10 +118,10 @@ export const SYNERGIES: readonly SynergyDef[] = [
     glyph: '★',
     color: 0xffffff,
     requirement: 'All 5 roles',
-    effect: '+10% total score',
+    effect: '+12% total score',
     progress: (s) => [s.length >= SQUAD_SIZE ? roleCount(s) : Math.min(roleCount(s), ROLES.length - 1), ROLES.length],
     apply: (m) => {
-      m.totalScore += 0.1;
+      m.totalScore += 0.12;
     },
   },
 ];
@@ -133,7 +133,7 @@ export function baseModifiers(): Modifiers {
     overclockChance: 0.12,
     shields: 0,
     dodgeScore: 1,
-    clutchStreakStep: 0.25,
+    clutchStreakStep: 0.15,
     clutchScore: 1,
     totalScore: 1,
   };

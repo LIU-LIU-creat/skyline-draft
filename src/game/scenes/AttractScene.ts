@@ -4,6 +4,7 @@ import { leaderboard } from '../logic/leaderboard';
 import { sfx } from '../logic/audio';
 import { newRun } from '../run';
 import { frameDt, C, H, SkyBackground, W, burst, button, fmt, panel, popup, text } from '../ui/theme';
+import { fadeIn, goTo } from '../ui/transition';
 import { drawEmblem } from '../ui/emblem';
 
 export class AttractScene extends Phaser.Scene {
@@ -22,7 +23,8 @@ export class AttractScene extends Phaser.Scene {
     this.started = false;
     this.t = 0;
     this.sky = new SkyBackground(this, 1);
-    this.cameras.main.fadeIn(250, 6, 13, 31);
+    fadeIn(this);
+    sfx.stopMusic();
 
     // Branding
     text(this, 90, 110, 'ESPORTS BOOTH CHALLENGE', 18, C.gold, { origin: [0, 0.5], letterSpacing: 4 });
@@ -93,7 +95,7 @@ export class AttractScene extends Phaser.Scene {
     this.started = true;
     sfx.unlock();
     sfx.go();
-    this.scene.start('Draft', { run: newRun() });
+    goTo(this, 'Draft', { run: newRun() });
   }
 
   update(_t: number, dt: number) {

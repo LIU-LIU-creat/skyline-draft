@@ -12,6 +12,10 @@ export function toggleFullscreen() {
 
 export function resetToAttract(game: Phaser.Game) {
   boothState.typing = false;
+  sfx.stopMusic();
+  // Drop keys queued in this same frame so they cannot leak into the fresh screen.
+  const kb = game.input.keyboard as unknown as { queue?: KeyboardEvent[] } | null;
+  if (kb?.queue) kb.queue.length = 0;
   for (const s of game.scene.getScenes(true)) game.scene.stop(s.scene.key);
   game.scene.start('Attract');
 }
