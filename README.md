@@ -84,6 +84,12 @@ tests/                     Vitest unit tests
 
 All graphics are drawn procedurally and every sound, including the background synth loop, is synthesized with the Web Audio API. The game ships no external art or audio files.
 
+## Submission Docs
+
+- [AI_SHOWCASE.md](AI_SHOWCASE.md): the AI-assisted development story
+- [docs/DEVPOST_SUBMISSION.md](docs/DEVPOST_SUBMISSION.md): Devpost submission copy and checklist
+- [docs/DEMO_VIDEO_SCRIPT.md](docs/DEMO_VIDEO_SCRIPT.md): 2:30 demo video storyboard and voiceover
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
