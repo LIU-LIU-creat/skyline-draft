@@ -70,7 +70,13 @@ export class DodgeScene extends RoundScene {
     for (let y = A.y + 40; y < A.y + A.h; y += 40) frame.lineBetween(A.x, y, A.x + A.w, y);
     this.g = this.add.graphics().setDepth(10);
     const maskShape = this.make.graphics({}, false).fillRect(A.x, A.y, A.w, A.h);
-    this.g.setMask(maskShape.createGeometryMask());
+    const mask = maskShape.createGeometryMask();
+    this.g.setMask(mask);
+    // The mask shape is not on the display list, so release it (and the mask) explicitly.
+    this.events.once('shutdown', () => {
+      this.g.clearMask(true);
+      maskShape.destroy();
+    });
     this.info = text(this, A.x + 18, A.y + 22, '', 18, C.gold, { origin: [0, 0.5] }).setDepth(20);
     this.shieldText = text(this, A.x + A.w - 18, A.y + 22, '', 18, C.cyan, { origin: [1, 0.5] }).setDepth(20);
     this.keys = this.input.keyboard!.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT') as Record<string, Phaser.Input.Keyboard.Key>;

@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { RoundScene } from './RoundScene';
-import { ROUND_SECONDS, flickHitPoints, flickRoundScore, isPerfectFlick } from '../logic/scoring';
+import { ROUND_SECONDS, flickHitPoints, flickRoundScore, isEchoClick, isPerfectFlick } from '../logic/scoring';
 import { sfx } from '../logic/audio';
 import { C, W, burst, popup, shake, text } from '../ui/theme';
 
@@ -33,6 +33,7 @@ export class FlickScene extends RoundScene {
   private comboText!: Phaser.GameObjects.Text;
   private accText!: Phaser.GameObjects.Text;
   private cross!: Phaser.GameObjects.Graphics;
+  private lastHit: { at: number; x: number; y: number } | null = null;
 
   constructor() {
     super('Flick');
@@ -43,6 +44,7 @@ export class FlickScene extends RoundScene {
     this.combo = 0;
     this.reactions = [];
     this.spawnIn = 0;
+    this.lastHit = null;
     const frame = this.add.graphics();
     frame.lineStyle(2, C.cyan, 0.25).strokeRoundedRect(50, 110, W - 100, 550, 16);
     this.g = this.add.graphics().setDepth(10);
@@ -82,6 +84,7 @@ export class FlickScene extends RoundScene {
     const s = this.run.flick;
     const idx = this.targets.findIndex((t) => Phaser.Math.Distance.Between(t.x, t.y, x, y) <= t.r);
     if (idx < 0) {
+      if (isEchoClick(this.time.now, x, y, this.lastHit)) return;
       s.misses++;
       this.combo = 0;
       sfx.miss();
@@ -89,6 +92,7 @@ export class FlickScene extends RoundScene {
       return;
     }
     const t = this.targets.splice(idx, 1)[0];
+    this.lastHit = { at: this.time.now, x, y };
     const hit = {
       offset: Phaser.Math.Distance.Between(t.x, t.y, x, y) / t.r,
       remaining: 1 - t.age / t.life,

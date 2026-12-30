@@ -196,6 +196,24 @@ export class ResultScene extends Phaser.Scene {
         text(this, 1196, y, fmt(e.score), 20, C.gold, { origin: [1, 0.5] }),
       ]);
     });
+    // If the saved run landed below the visible top 5, still show the player their own row.
+    if (this.savedId && top.length && !top.some((e) => e.id === this.savedId)) {
+      const mine = leaderboard().getState().entries.find((e) => e.id === this.savedId);
+      if (mine) {
+        const rank = leaderboard().rankOf(mine.id);
+        const y = 521;
+        const g = this.add.graphics();
+        g.fillStyle(C.gold, 0.25).fillRoundedRect(740, y - 17, 470, 34, 8);
+        g.lineStyle(2, C.gold, 1).strokeRoundedRect(740, y - 17, 470, 34, 8);
+        this.board.add([
+          g,
+          text(this, 766, y, String(rank), 18, C.gold),
+          text(this, 800, y, mine.handle + '  (YOU)', 20, C.white, { origin: [0, 0.5], fontFamily: MONO }),
+          text(this, 1060, y, mine.rating, 18, RATING_COLORS[mine.rating]),
+          text(this, 1196, y, fmt(mine.score), 20, C.gold, { origin: [1, 0.5] }),
+        ]);
+      }
+    }
   }
 
   private again() {

@@ -147,3 +147,26 @@ export function totalRun(flick: FlickStats, dodge: DodgeStats, clutch: ClutchSta
   const total = subtotal + synergyBonus;
   return { flick: f, dodge: d, clutch: c, synergyBonus, total, rating: coachRating(total) };
 }
+
+// ---------- Booth input guards ----------
+export const ECHO_CLICK_MS = 90;
+export const ECHO_CLICK_RADIUS = 28;
+
+/**
+ * Booth mice and touchpads sometimes emit a second click right after the first.
+ * A miss that lands almost on top of a target that was just hit is treated as that echo,
+ * so a double-click cannot break a combo. Real misses elsewhere still count.
+ */
+export function isEchoClick(
+  now: number,
+  x: number,
+  y: number,
+  lastHit: { at: number; x: number; y: number } | null,
+  windowMs = ECHO_CLICK_MS,
+  radius = ECHO_CLICK_RADIUS,
+): boolean {
+  if (!lastHit) return false;
+  const dt = now - lastHit.at;
+  if (dt < 0 || dt > windowMs) return false;
+  return Math.hypot(x - lastHit.x, y - lastHit.y) <= radius;
+}

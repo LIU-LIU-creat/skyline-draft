@@ -95,6 +95,22 @@ function isEntry(e: unknown): e is LeaderboardEntry {
   return !!x && typeof x.id === 'string' && typeof x.handle === 'string' && Number.isFinite(x.score) && RATINGS.includes(x.rating);
 }
 
+/**
+ * Stored or broadcast entries are untrusted (anyone can edit localStorage).
+ * Re-apply the handle rules and drop impossible values before anything is rendered.
+ */
+function cleanEntry(e: LeaderboardEntry): LeaderboardEntry {
+  const out: LeaderboardEntry = {
+    id: e.id.slice(0, 64),
+    handle: sanitizeHandle(e.handle) || 'SKY-000',
+    score: Math.max(0, Math.round(e.score)),
+    rating: e.rating,
+    at: Number.isFinite(e.at) ? e.at : 0,
+  };
+  if (e.demo === true) out.demo = true;
+  return out;
+}
+
 export function parseState(raw: string | null): LeaderboardState | null {
   if (!raw) return null;
   try {
@@ -102,7 +118,7 @@ export function parseState(raw: string | null): LeaderboardState | null {
     if (!s || s.version !== 1 || !Array.isArray(s.entries)) return null;
     return {
       version: 1,
-      entries: sortEntries(s.entries.filter(isEntry)).slice(0, MAX_ENTRIES),
+      entries: sortEntries(s.entries.filter(isEntry).map(cleanEntry)).slice(0, MAX_ENTRIES),
       runs: Number.isFinite(s.runs) ? s.runs : s.entries.length,
       lastId: typeof s.lastId === 'string' ? s.lastId : null,
     };
@@ -125,9 +141,9 @@ function memoryStorage(): StorageLike {
 function defaultStorage(): StorageLike {
   try {
     const s = globalThis.localStorage;
-    const probe = '__skyline_probe__';
-    s.setItem(probe, '1');
-    s.removeItem(probe);
+    // Only probe readability. A write probe fails when the quota is full and would
+    // hide scores that are already saved; failed writes are caught in write().
+    s.getItem(STORAGE_KEY);
     return s;
   } catch {
     return memoryStorage();

@@ -57,6 +57,11 @@ We ran the production build in headless Chrome at 1920×1080, 1280×720 and 1366
 
 ### What worked and what didn't
 
+Devpost's "Tell Your AI Story" guidance asks for the specific moments behind the workflow. Fill each prompt below from the real JetBrains session only.
+
+- **The prompt that worked:** [TODO] Quote the real prompt or IDE action that produced a useful result, and link the commit or diff it led to.
+- **The bug an agent caught:** [TODO] Describe a real bug or mistake that the JetBrains IDE, Junie or Air found, with how it was confirmed and fixed.
+- **The change you rejected and why:** [TODO] Describe a real suggestion that was turned down or rewritten, and the reason.
 - [TODO] Where the JetBrains tools saved time.
 - [TODO] Where their output needed correction.
 - [TODO] One takeaway for other developers.

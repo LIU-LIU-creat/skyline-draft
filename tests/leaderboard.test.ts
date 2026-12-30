@@ -106,3 +106,60 @@ describe('leaderboard', () => {
     expect(resolveHandle('abc')).toBe('ABC');
   });
 });
+
+describe('leaderboard hardening', () => {
+  it('sanitizes handles and values loaded from storage', () => {
+    const st = memStorage();
+    st.data.set(
+      STORAGE_KEY,
+      JSON.stringify({
+        version: 1,
+        runs: 2,
+        lastId: 'x',
+        entries: [
+          { id: 'x', handle: '<img src=x onerror=alert(1)>', score: -40.6, rating: 'B', at: 'soon' },
+          { id: 'y', handle: '<<<>>>', score: 10, rating: 'C', at: 5 },
+        ],
+      }),
+    );
+    const s = make(st);
+    const entries = s.getState().entries;
+    expect(entries.map((e) => e.handle)).toEqual(['SKY-000', 'IMGSRCXONE']);
+    expect(entries.every((e) => /^[A-Z0-9_-]{1,10}$/.test(e.handle))).toBe(true);
+    expect(entries.find((e) => e.id === 'x')).toMatchObject({ score: 0, at: 0 });
+  });
+
+  it('sanitizes handles received over the broadcast channel', () => {
+    const st = memStorage();
+    const join = bus();
+    const board = make(st, join());
+    const other = join();
+    const state = { version: 1, runs: 1, lastId: 'z', entries: [{ id: 'z', handle: '<b>nova</b>', score: 100, rating: 'C', at: 1 }] };
+    other.postMessage({ type: 'add', entry: state.entries[0], record: false, state });
+    expect(board.top(1)[0].handle).toBe('BNOVAB');
+  });
+
+  it('keeps saved scores readable when storage writes fail (quota exceeded)', () => {
+    const data = new Map<string, string>([
+      [STORAGE_KEY, JSON.stringify({ version: 1, runs: 1, lastId: null, entries: [{ id: 'q', handle: 'QUOTA', score: 7000, rating: 'B', at: 1 }] })],
+    ]);
+    const full: StorageLike = {
+      getItem: (k) => data.get(k) ?? null,
+      setItem: () => {
+        throw new DOMException('quota', 'QuotaExceededError');
+      },
+    };
+    const globals = globalThis as { localStorage?: unknown };
+    const prev = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+    Object.defineProperty(globalThis, 'localStorage', { value: full, configurable: true });
+    try {
+      const s = new LeaderboardStore({ channel: null, events: null });
+      expect(s.top(1)[0].handle).toBe('QUOTA');
+      s.add('NEWONE', 9000, 'A');
+      expect(s.top(1)[0].handle).toBe('NEWONE');
+    } finally {
+      if (prev) Object.defineProperty(globalThis, 'localStorage', prev);
+      else delete globals.localStorage;
+    }
+  });
+});
