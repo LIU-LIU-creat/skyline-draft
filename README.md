@@ -4,6 +4,8 @@ A fast 90-second esports booth mini-game for the browser. Draft a five-player sq
 
 Built for the Cloud9 × JetBrains *Sky's The Limit* Hackathon 2026, Category 3 (Event Mini Game).
 
+**[Play the live demo](https://liu-liu-creat.github.io/skyline-draft/)** · **[Live leaderboard](https://liu-liu-creat.github.io/skyline-draft/leaderboard.html)** · **[Source code](https://github.com/LIU-LIU-creat/skyline-draft)**
+
 ## How to play
 
 | Phase | Time | Goal |
@@ -64,7 +66,7 @@ npm run build     # type check and production build into dist/
 npm run preview   # serve the production build
 ```
 
-The build uses relative paths, so `dist/` can be hosted from any static host or sub-path.
+The build uses relative paths, so `dist/` can be hosted from any static host or sub-path. Every push to `main` runs the tests, builds the game and deploys it to GitHub Pages through [.github/workflows/deploy.yml](.github/workflows/deploy.yml).
 
 ## Architecture
 

@@ -16,7 +16,7 @@
 | 1:25–1:50 | Round 3 Visual Radar Clutch Calls + Arrow Replay | Show the radar sweep and moving units. Make two or three calls and hold on the green arrow replay and explanation. |
 | 1:50–2:10 | Coach Rating + Offline Dual-Screen Sync + R Reset | Results screen with Coach Rating. Switch to side-by-side windows, save a handle, and show leaderboard.html highlight the new run with Wi-Fi off. Press R to return to the attract screen. |
 | 2:10–2:22 | JetBrains IDE / Junie workflow clip | Show WebStorm 2026.3.2 with the Skyline Draft Problems tool window and the Junie Lite session that added `tests/roster.test.ts` (`docs/jetbrains/` has screenshots). **Note:** [TODO] A real 5–10 second IDE screen clip still needs to be recorded and inserted here. |
-| 2:22–2:30 | Closing CTA & GitHub/Live URL | End card with the SKYLINE DRAFT logo, the live demo URL and the GitHub URL. |
+| 2:22–2:30 | Closing CTA & GitHub/Live URL | End card with the SKYLINE DRAFT logo, the live demo URL **https://liu-liu-creat.github.io/skyline-draft/** and the GitHub URL **https://github.com/LIU-LIU-creat/skyline-draft**. |
 
 ## Voiceover
 
@@ -77,5 +77,7 @@ Skyline Draft is open source and ready for your next event. Give it a try at the
 
 - [ ] [TODO] Record and insert the real IDE screen clip for 2:10–2:22.
 - [ ] Put the real live URL and GitHub URL on the end card.
+  - Play: https://liu-liu-creat.github.io/skyline-draft/
+  - Source: https://github.com/LIU-LIU-creat/skyline-draft
 - [ ] Confirm the final export is 2:30 or close to it and well under 3:00.
 - [ ] Upload to YouTube as public.
