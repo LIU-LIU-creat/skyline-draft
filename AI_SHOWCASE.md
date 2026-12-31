@@ -52,8 +52,8 @@ The game's initial prototype, polish and earlier fixes were written before any J
 
   We reviewed the findings and searched the repository to confirm each piece of code before removing it. Later, in the WebStorm GUI, we opened the Problems tool window for `src/game/ui/theme.ts` and applied the Alt+Enter quick-fix **Make field readonly** on line 113.
 - **Result:** The first inspection reported **38 findings**: 16 unused CSS selectors, 10 unused JavaScript/TypeScript symbols, 4 grammar notes, 4 fields that could be readonly, 3 HTML checks and 1 redundant local variable.
-  - **Fixed in commit `25ca4fc`:** Removed three members that had no references in the repository: the `Synth.musicPlaying` getter in `src/game/logic/audio.ts`, and `LeaderboardStore.reseed()` and `LeaderboardStore.dispose()` in `src/game/logic/leaderboard.ts`. Re-running the inspection reported **35 findings**.
-  - **GUI quick-fix in commit `db44f90`:** Changed `private g: Phaser.GameObjects.Graphics` to `private readonly g: Phaser.GameObjects.Graphics` in `SkyBackground`. All 75 tests and the production build passed.
+  - **Fixed in commit `954cb00`:** Removed three members that had no references in the repository: the `Synth.musicPlaying` getter in `src/game/logic/audio.ts`, and `LeaderboardStore.reseed()` and `LeaderboardStore.dispose()` in `src/game/logic/leaderboard.ts`. Re-running the inspection reported **35 findings**.
+  - **GUI quick-fix in commit `b0f510c`:** Changed `private g: Phaser.GameObjects.Graphics` to `private readonly g: Phaser.GameObjects.Graphics` in `SkyBackground`. All 75 tests and the production build passed.
   - **Left unchanged:** See the rejected suggestions under "What worked and what didn't".
 - **Screenshots:**
 
@@ -70,7 +70,7 @@ The game's initial prototype, polish and earlier fixes were written before any J
 
   > Add a Vitest unit test in tests/ that checks every athlete in the roster data (src/game/data) has a unique id and a role that is one of the five defined roles. Do not change game source code. Run the tests.
 
-- **Result:** Junie finished in **16 seconds** and created only `tests/roster.test.ts` (9 lines). It ran `npm test` itself and reported **7 test files, 76 tests passed**. We reviewed the change in WebStorm's Review Code view and kept it as written. Nothing was rejected. An unrelated "figma-desktop-mcp failed" message appeared during the session and did not affect the change. The test is in commit `ae103ae`.
+- **Result:** Junie finished in **16 seconds** and created only `tests/roster.test.ts` (9 lines). It ran `npm test` itself and reported **7 test files, 76 tests passed**. We reviewed the change in WebStorm's Review Code view and kept it as written. Nothing was rejected. An unrelated "figma-desktop-mcp failed" message appeared during the session and did not affect the change. The test is in commit `a9875a4`.
 
   ```ts
   import { describe, expect, it } from 'vitest';
@@ -98,8 +98,8 @@ The game's initial prototype, polish and earlier fixes were written before any J
 
 ### What worked and what didn't
 
-- **The prompt that worked:** "Add a Vitest unit test in tests/ that checks every athlete in the roster data (src/game/data) has a unique id and a role that is one of the five defined roles. Do not change game source code. Run the tests." This prompt named the test directory and the data to check, forbade changes to game source code, and asked Junie to run the tests. It produced `tests/roster.test.ts` in commit `ae103ae`.
-- **The bug an agent caught:** Neither Junie nor WebStorm found a gameplay bug in these sessions. WebStorm did find three genuinely unused members, which we confirmed by searching the repository and removed in commit `25ca4fc`. It also found a field that was never reassigned, which we made readonly in commit `db44f90`; that is a small maintainability change. Junie's new test passed on the existing roster, so it did not uncover any invalid roster data.
+- **The prompt that worked:** "Add a Vitest unit test in tests/ that checks every athlete in the roster data (src/game/data) has a unique id and a role that is one of the five defined roles. Do not change game source code. Run the tests." This prompt named the test directory and the data to check, forbade changes to game source code, and asked Junie to run the tests. It produced `tests/roster.test.ts` in commit `a9875a4`.
+- **The bug an agent caught:** Neither Junie nor WebStorm found a gameplay bug in these sessions. WebStorm did find three genuinely unused members, which we confirmed by searching the repository and removed in commit `954cb00`. It also found a field that was never reassigned, which we made readonly in commit `b0f510c`; that is a small maintainability change. Junie's new test passed on the existing roster, so it did not uncover any invalid roster data.
 - **The change you rejected and why:** We did not remove the code behind WebStorm's 16 unused-CSS warnings. Those classes, such as `show`, `podium p1`, `r-A` and `fresh`, are assigned dynamically from TypeScript in `src/leaderboard-main.ts` and `src/game/booth.ts`, so deleting their styles would have broken the interface. We also kept the 7 Phaser `init` and `create` methods that WebStorm flagged as unused, because Phaser calls those scene lifecycle methods itself. The 3 HTML warnings came from a deliberate malicious string used to test leaderboard sanitization. The 4 grammar notes, 3 remaining readonly suggestions and 1 redundant local variable were left alone as minor style items. We rejected none of Junie's changes.
 - **Where the JetBrains tools saved time:** One full-project inspection found unused public class members that TypeScript's `noUnusedLocals` check had not reported. The Alt+Enter quick-fix applied the readonly change directly. Junie wrote and ran the requested roster test in 16 seconds while staying within the limits of the prompt.
 - **Where their output needed human review:** WebStorm's static analysis needed manual checking because it did not account for dynamically assigned CSS classes or framework callbacks. We filtered those false positives out before changing any code.
