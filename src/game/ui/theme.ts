@@ -110,7 +110,7 @@ export const fmt = (n: number) => Math.round(n).toLocaleString('en-US');
 
 /** Animated cyber-sky backdrop: gradient, stars, perspective grid, telemetry rings. */
 export class SkyBackground {
-  private g: Phaser.GameObjects.Graphics;
+  private readonly g: Phaser.GameObjects.Graphics;
   private stars: { x: number; y: number; s: number; p: number }[];
   private t = 0;
   constructor(scene: Phaser.Scene, private intensity = 1) {
