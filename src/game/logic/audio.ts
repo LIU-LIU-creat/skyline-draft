@@ -39,10 +39,6 @@ export class Synth {
     if (this.musicWanted && !this.musicTimer) this.runMusic();
   }
 
-  get musicPlaying() {
-    return this.musicWanted;
-  }
-
   startMusic() {
     this.musicWanted = true;
     this.tempo = MUSIC_BASE_BPM;

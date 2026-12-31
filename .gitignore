@@ -5,3 +5,12 @@ coverage/
 .DS_Store
 .env
 .env.*
+
+# JetBrains IDE: user-specific files (per JetBrains .gitignore guidance)
+.idea/workspace.xml
+.idea/shelf/
+.idea/httpRequests/
+.idea/dataSources/
+.idea/dataSources.local.xml
+.idea/usage.statistics.xml
+.idea/tasks.xml

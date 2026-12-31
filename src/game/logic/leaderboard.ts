@@ -270,19 +270,9 @@ export class LeaderboardStore {
     this.commit({ type: 'clear', state: { version: 1, entries: [], runs: 0, lastId: null } });
   }
 
-  reseed() {
-    this.commit({ type: 'sync', state: seedState(this.now()) });
-  }
-
   subscribe(fn: (e: LeaderboardEvent) => void): () => void {
     this.listeners.add(fn);
     return () => this.listeners.delete(fn);
-  }
-
-  dispose() {
-    this.listeners.clear();
-    this.events?.removeEventListener('storage', this.onStorage);
-    this.channel?.close();
   }
 }
 
