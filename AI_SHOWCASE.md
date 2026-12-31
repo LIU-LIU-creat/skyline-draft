@@ -1,7 +1,5 @@
 # AI-Powered Workflow Story: Building Skyline Draft
 
-> Status: draft. The engineering examples below come from this repository. The JetBrains sections are placeholders and must be completed after a real session with the JetBrains IDE, Junie or Air.
-
 ## The challenge
 
 Skyline Draft is a 90-second esports booth game built during a 14-day solo sprint. It needed a full game loop, three distinct mini-games, a balanced scoring system and an offline second-screen leaderboard. The goal was to use AI assistance to move quickly while keeping the code reviewable and tested.
@@ -34,41 +32,75 @@ We ran the production build in headless Chrome at 1920×1080, 1280×720 and 1366
 
 ## JetBrains workflow
 
-[TODO: Fill after real JetBrains IDE / Junie session]
+The game's initial prototype, polish and earlier fixes were written before any JetBrains tool was used. On December 31, 2026 (Sydney time), we used free JetBrains tools to inspect the existing repository, apply a quick-fix and add a roster integrity test.
 
 ### Tools and setup
 
-- [TODO] Which JetBrains tools were used (WebStorm, Rider, Junie, Air) and their versions.
-- [TODO] How the project was opened and configured.
+- **WebStorm 2026.3.2** (build WS-263.9005.87): first through its headless command-line inspections, which ran without a license, and then in the GUI with a free one-year non-commercial WebStorm license.
+- **Junie Lite through the JetBrains Air plugin in WebStorm.** The Junie plugin panel indicated that, as of IDE 2026.3, Junie and its free Junie Lite model had moved to the Air plugin. We installed Junie Free through Air and connected the same free JetBrains account. The workspace was "Junie Lite Only" and the model was "Lite Default Free", in "Auto" mode with Step Limit. No payment was made and no trial was used.
+- **Setup:** The headless inspections ran over the repository with dedicated WebStorm config and system directories and the built-in "Project Default" inspection profile. The repository was then opened as a project in the WebStorm GUI. Anonymous statistics were declined in the initial data-sharing dialog. WebStorm generated the project files in `.idea/`; the shareable ones are committed and the user-specific `workspace.xml` is git-ignored. Junie created no `.junie/` or `.air/` folder.
 
-### Session 1: [TODO: task name]
+### Session 1: WebStorm inspections and GUI quick-fix
 
-- **Goal:** [TODO]
-- **Prompt or steps:** [TODO: paste the real prompt]
-- **Result:** [TODO: link the commit or show the diff]
-- **Screenshot:** [TODO: add image, e.g. `docs/images/jetbrains-1.png`]
+- **Goal:** Find unused code and other problems in the existing game, and fix the findings that were genuine.
+- **Steps:** There was no AI prompt for this session. We ran WebStorm's command-line inspector. The paths below are placeholders for the local locations used; the empty profile argument selected the project's default profile.
 
-### Session 2: [TODO: task name]
+  ```bash
+  WEBIDE_PROPERTIES=/path/to/ws.properties \
+    /path/to/WebStorm-263.9005.87/bin/inspect.sh ./skyline-draft "" /path/to/inspection-output -v2 -format xml
+  ```
 
-- **Goal:** [TODO]
-- **Prompt or steps:** [TODO]
-- **Result:** [TODO]
-- **Screenshot:** [TODO]
+  We reviewed the findings and searched the repository to confirm each piece of code before removing it. Later, in the WebStorm GUI, we opened the Problems tool window for `src/game/ui/theme.ts` and applied the Alt+Enter quick-fix **Make field readonly** on line 113.
+- **Result:** The first inspection reported **38 findings**: 16 unused CSS selectors, 10 unused JavaScript/TypeScript symbols, 4 grammar notes, 4 fields that could be readonly, 3 HTML checks and 1 redundant local variable.
+  - **Fixed in commit `25ca4fc`:** Removed three members that had no references in the repository: the `Synth.musicPlaying` getter in `src/game/logic/audio.ts`, and `LeaderboardStore.reseed()` and `LeaderboardStore.dispose()` in `src/game/logic/leaderboard.ts`. Re-running the inspection reported **35 findings**.
+  - **GUI quick-fix in commit `db44f90`:** Changed `private g: Phaser.GameObjects.Graphics` to `private readonly g: Phaser.GameObjects.Graphics` in `SkyBackground`. All 75 tests and the production build passed.
+  - **Left unchanged:** See the rejected suggestions under "What worked and what didn't".
+- **Screenshots:**
+
+  ![WebStorm Problems tool window showing fields that can be readonly](docs/jetbrains/activated-problems.png)
+
+  ![WebStorm Alt+Enter quick-fix: Make field readonly](docs/jetbrains/activated-quickfix.png)
+
+  ![WebStorm editor after making the field readonly](docs/jetbrains/activated-result.png)
+
+### Session 2: Junie Lite writes a roster integrity test
+
+- **Goal:** Add a test that checks every athlete has a unique ID and a valid role, without changing game source code.
+- **Prompt:**
+
+  > Add a Vitest unit test in tests/ that checks every athlete in the roster data (src/game/data) has a unique id and a role that is one of the five defined roles. Do not change game source code. Run the tests.
+
+- **Result:** Junie finished in **16 seconds** and created only `tests/roster.test.ts` (9 lines). It ran `npm test` itself and reported **7 test files, 76 tests passed**. We reviewed the change in WebStorm's Review Code view and kept it as written. Nothing was rejected. An unrelated "figma-desktop-mcp failed" message appeared during the session and did not affect the change. The test is in commit `ae103ae`.
+
+  ```ts
+  import { describe, expect, it } from 'vitest';
+  import { ROLES, ROSTER } from '../src/game/data/roster';
+
+  describe('roster data', () => {
+    it('has unique athlete IDs and only defined roles', () => {
+      expect(new Set(ROSTER.map((athlete) => athlete.id)).size).toBe(ROSTER.length);
+      expect(ROSTER.every((athlete) => ROLES.includes(athlete.role))).toBe(true);
+    });
+  });
+  ```
+
+- **Screenshots:**
+
+  ![Air plugin showing the connected Junie Lite Only workspace](docs/jetbrains/junie-lite-workspace.png)
+
+  ![Junie model selector with the free Lite model selected](docs/jetbrains/junie-free-model.png)
+
+  ![WebStorm code review of the test written by Junie](docs/jetbrains/junie-diff.png)
+
+  ![Junie running npm test](docs/jetbrains/junie-test-output.png)
+
+  ![Junie result after 16 seconds](docs/jetbrains/junie-result.png)
 
 ### What worked and what didn't
 
-Devpost's "Tell Your AI Story" guidance asks for the specific moments behind the workflow. Fill each prompt below from the real JetBrains session only.
-
-- **The prompt that worked:** [TODO] Quote the real prompt or IDE action that produced a useful result, and link the commit or diff it led to.
-- **The bug an agent caught:** [TODO] Describe a real bug or mistake that the JetBrains IDE, Junie or Air found, with how it was confirmed and fixed.
-- **The change you rejected and why:** [TODO] Describe a real suggestion that was turned down or rewritten, and the reason.
-- [TODO] Where the JetBrains tools saved time.
-- [TODO] Where their output needed correction.
-- [TODO] One takeaway for other developers.
-
-## Checklist for completing this story
-
-- [ ] Commit the `.idea/` folder generated by the IDE.
-- [ ] Commit `.junie/` or `.air/` if those tools are used.
-- [ ] Add real prompts, diffs and screenshots above.
-- [ ] Remove every `[TODO]` marker and this draft notice.
+- **The prompt that worked:** "Add a Vitest unit test in tests/ that checks every athlete in the roster data (src/game/data) has a unique id and a role that is one of the five defined roles. Do not change game source code. Run the tests." This prompt named the test directory and the data to check, forbade changes to game source code, and asked Junie to run the tests. It produced `tests/roster.test.ts` in commit `ae103ae`.
+- **The bug an agent caught:** Neither Junie nor WebStorm found a gameplay bug in these sessions. WebStorm did find three genuinely unused members, which we confirmed by searching the repository and removed in commit `25ca4fc`. It also found a field that was never reassigned, which we made readonly in commit `db44f90`; that is a small maintainability change. Junie's new test passed on the existing roster, so it did not uncover any invalid roster data.
+- **The change you rejected and why:** We did not remove the code behind WebStorm's 16 unused-CSS warnings. Those classes, such as `show`, `podium p1`, `r-A` and `fresh`, are assigned dynamically from TypeScript in `src/leaderboard-main.ts` and `src/game/booth.ts`, so deleting their styles would have broken the interface. We also kept the 7 Phaser `init` and `create` methods that WebStorm flagged as unused, because Phaser calls those scene lifecycle methods itself. The 3 HTML warnings came from a deliberate malicious string used to test leaderboard sanitization. The 4 grammar notes, 3 remaining readonly suggestions and 1 redundant local variable were left alone as minor style items. We rejected none of Junie's changes.
+- **Where the JetBrains tools saved time:** One full-project inspection found unused public class members that TypeScript's `noUnusedLocals` check had not reported. The Alt+Enter quick-fix applied the readonly change directly. Junie wrote and ran the requested roster test in 16 seconds while staying within the limits of the prompt.
+- **Where their output needed human review:** WebStorm's static analysis needed manual checking because it did not account for dynamically assigned CSS classes or framework callbacks. We filtered those false positives out before changing any code.
+- **Takeaway:** Use JetBrains inspections to get a list of candidates, check each one against how the code actually runs, and give Junie a narrow task with explicit boundaries and a test command, then review the diff before committing it.

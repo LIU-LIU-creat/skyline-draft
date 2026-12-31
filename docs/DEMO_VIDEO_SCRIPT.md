@@ -15,7 +15,7 @@
 | 1:00–1:25 | Round 2 Pulse Dodge + Synergy Shield Toast | Weave between laser warnings and pulse rings while collecting orbs. Take one hit with a shield so the DRAFTED SYNERGY ACTIVE toast appears. |
 | 1:25–1:50 | Round 3 Visual Radar Clutch Calls + Arrow Replay | Show the radar sweep and moving units. Make two or three calls and hold on the green arrow replay and explanation. |
 | 1:50–2:10 | Coach Rating + Offline Dual-Screen Sync + R Reset | Results screen with Coach Rating. Switch to side-by-side windows, save a handle, and show leaderboard.html highlight the new run with Wi-Fi off. Press R to return to the attract screen. |
-| 2:10–2:22 | [TODO: Fill after real JetBrains IDE / Junie session] JetBrains IDE / Junie workflow clip | [TODO: Fill after real JetBrains IDE / Junie session] Insert a real 5–10 second screen recording of the JetBrains IDE or Junie working on this repository. |
+| 2:10–2:22 | JetBrains IDE / Junie workflow clip | Show WebStorm 2026.3.2 with the Skyline Draft Problems tool window and the Junie Lite session that added `tests/roster.test.ts` (`docs/jetbrains/` has screenshots). **Note:** [TODO] A real 5–10 second IDE screen clip still needs to be recorded and inserted here. |
 | 2:22–2:30 | Closing CTA & GitHub/Live URL | End card with the SKYLINE DRAFT logo, the live demo URL and the GitHub URL. |
 
 ## Voiceover
@@ -46,7 +46,9 @@ At the end you earn a Coach Rating and save your handle. Your score appears inst
 
 ### 2:10–2:22 · JetBrains IDE / Junie workflow clip
 
-[TODO: Fill after real JetBrains IDE / Junie session] Behind the scenes, we built Skyline Draft with [JetBrains tool], using it to [describe one specific real task].
+Behind the scenes, WebStorm inspections helped us remove unused code, and Junie Lite in WebStorm wrote and ran a test for our athlete roster.
+
+> Note: The real IDE screen clip for this segment still needs to be recorded and inserted.
 
 ### 2:22–2:30 · Closing CTA & GitHub/Live URL
 
@@ -73,7 +75,7 @@ Skyline Draft is open source and ready for your next event. Give it a try at the
 
 ### Before upload
 
-- [ ] Replace the [TODO: Fill after real JetBrains IDE / Junie session] clip and voiceover line with real footage and a real description.
+- [ ] [TODO] Record and insert the real IDE screen clip for 2:10–2:22.
 - [ ] Put the real live URL and GitHub URL on the end card.
 - [ ] Confirm the final export is 2:30 or close to it and well under 3:00.
 - [ ] Upload to YouTube as public.
