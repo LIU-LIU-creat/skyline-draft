@@ -3,7 +3,17 @@
 - **Length:** 2:30 (150 seconds), under the 3:00 limit
 - **Voiceover:** about 341 words, roughly 135–140 words per minute
 - **Audio:** voiceover plus the game's own procedural sound. No third-party music.
-- **Visuals:** only Skyline Draft footage and the JetBrains tooling clip. No third-party logos or trademarks.
+- **Visuals:** Skyline Draft footage and authentic screenshots of the JetBrains tooling session. No third-party logos or trademarks.
+
+## Local video status
+
+The local preview video v3 is ready at `/workspace/bounty-devpost-cloud9/preview/skyline-draft-english-preview-v3.mp4` (2:30, 1920×1080, 30 fps, H.264 video and 48 kHz stereo AAC audio). It includes:
+
+- 0:00–2:10: actual automated gameplay from v2, with synthetic English narration, burned-in English captions, and the game's procedural sound effects and synthesizer music.
+- 2:10–2:22: four authentic screenshots from the WebStorm 2026.3.2 and Junie Lite session in `docs/jetbrains/`, shown for three seconds each with enlarged details, smooth transitions, matching narration and captions. This segment is a screenshot sequence, not a live IDE screen recording.
+- 2:22–2:30: an end card with the live demo at https://liu-liu-creat.github.io/skyline-draft/ and the public repository at https://github.com/LIU-LIU-creat/skyline-draft.
+
+The video is stored locally and has not been uploaded to YouTube.
 
 ## Storyboard
 
@@ -15,7 +25,7 @@
 | 1:00–1:25 | Round 2 Pulse Dodge + Synergy Shield Toast | Weave between laser warnings and pulse rings while collecting orbs. Take one hit with a shield so the DRAFTED SYNERGY ACTIVE toast appears. |
 | 1:25–1:50 | Round 3 Visual Radar Clutch Calls + Arrow Replay | Show the radar sweep and moving units. Make two or three calls and hold on the green arrow replay and explanation. |
 | 1:50–2:10 | Coach Rating + Offline Dual-Screen Sync + R Reset | Results screen with Coach Rating. Switch to side-by-side windows, save a handle, and show leaderboard.html highlight the new run with Wi-Fi off. Press R to return to the attract screen. |
-| 2:10–2:22 | JetBrains IDE / Junie workflow clip | Show WebStorm 2026.3.2 with the Skyline Draft Problems tool window and the Junie Lite session that added `tests/roster.test.ts` (`docs/jetbrains/` has screenshots). **Note:** [TODO] A real 5–10 second IDE screen clip still needs to be recorded and inserted here. |
+| 2:10–2:22 | JetBrains IDE / Junie workflow clip | Show WebStorm 2026.3.2 with the Skyline Draft Problems tool window and the Junie Lite session that added `tests/roster.test.ts` (`docs/jetbrains/` has screenshots). Completed in v3 with four actual session screenshots (3 seconds each): Problems panel, Alt+Enter quick-fix, Junie Lite diff, and Junie Lite test results (76/76 passed). |
 | 2:22–2:30 | Closing CTA & GitHub/Live URL | End card with the SKYLINE DRAFT logo, the live demo URL **https://liu-liu-creat.github.io/skyline-draft/** and the GitHub URL **https://github.com/LIU-LIU-creat/skyline-draft**. |
 
 ## Voiceover
@@ -48,36 +58,26 @@ At the end you earn a Coach Rating and save your handle. Your score appears inst
 
 Behind the scenes, WebStorm inspections helped us remove unused code, and Junie Lite in WebStorm wrote and ran a test for our athlete roster.
 
-> Note: The real IDE screen clip for this segment still needs to be recorded and inserted.
+> v3 uses this narration with the same synthetic English voice as the rest of the video.
 
 ### 2:22–2:30 · Closing CTA & GitHub/Live URL
 
 Skyline Draft is open source and ready for your next event. Give it a try at the link below.
 
-## Recording checklist
+## Production and upload checklist
 
-- [ ] Record at 1920×1080 and 60 fps.
-- [ ] Hide bookmarks, extensions and notifications. Use a clean browser window.
-- [ ] Record each round separately and cut the best moments together. A full run is longer than the time each segment gets.
-- [ ] For the draft, choose a squad with Aero Reflex or Bastion so the shield toast can appear in Pulse Dodge.
-- [ ] Capture game audio on its own track and keep it below the voiceover.
-- [ ] Record the voiceover in a quiet room and read each segment against its timecode.
-- [ ] Add English captions.
-
-### Offline leaderboard shot
-
-- [ ] Load the game and `leaderboard.html` in two windows of the same browser profile.
-- [ ] Place the windows side by side.
-- [ ] Turn off Wi-Fi and show the disconnected status briefly.
-- [ ] Finish a run, save a handle and capture the leaderboard highlighting the new score.
-- [ ] Press `R` and show the game returning to the attract screen.
-- [ ] Turn Wi-Fi back on afterwards.
-
-### Before upload
-
-- [ ] [TODO] Record and insert the real IDE screen clip for 2:10–2:22.
-- [ ] Put the real live URL and GitHub URL on the end card.
+- [x] Export the local v3 video at 1920×1080 and 30 fps (H.264 + AAC).
+- [x] Use automated gameplay recordings for the draft, all three rounds, the results screen and the reset.
+- [x] Include synthetic English narration and burned-in English captions.
+- [x] Mix the game's procedural sound effects and synthesizer background music below the voiceover.
+- [x] Show the dual-screen leaderboard sync in v2 and v3 by switching the recording browser to offline mode, saving a handle, displaying the new score, and pressing R to return to the attract screen.
+- [x] Insert the actual WebStorm 2026.3.2 and Junie Lite session screenshots for 2:10–2:22.
+- [x] Put the real live URL and GitHub URL on the end card.
   - Play: https://liu-liu-creat.github.io/skyline-draft/
   - Source: https://github.com/LIU-LIU-creat/skyline-draft
-- [ ] Confirm the final export is 2:30 or close to it and well under 3:00.
-- [ ] Upload to YouTube as public.
+- [x] Confirm the local v3 export is exactly 2:30 and well under 3:00.
+
+### Pending user confirmation
+
+- [ ] Upload v3 to YouTube as public and add the YouTube URL to the Devpost submission.
+- [ ] Complete the final Devpost submission before January 13, 2027, 03:00 (UTC+8).
